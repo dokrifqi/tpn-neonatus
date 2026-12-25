@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulator TPN HCU NEO</title>
+<meta name="claude:search" content="Kalkulator TPN neonatus dengan tata letak seperti spreadsheet. Isi kotak biru lalu volume cairan, kalori, dan cakupan terhitung otomatis.">
+<meta name="theme-color" content="#2a7fc4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalkulator TPN">
+<style>
+:root{--navy:#0f2a43;--line:#e6ebf1;--mut:#5b6b7b;--in:#eaf4ff;--inb:#9cc7f0;--out:#f0f7f5}
+body{margin:0;background:#eef1f5;color:#17222e;font:13px Inter,"Segoe UI",system-ui,Carlito,sans-serif;color-scheme:light;font-variant-numeric:tabular-nums}
+header{padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--navy);color:#fff}
+.ttl{margin-right:auto}h1{font-size:17px;margin:0}.ttl small{color:#a9bdd1}
+button{font:inherit;font-size:12px;padding:7px 12px;border:1px solid #45607b;border-radius:8px;background:transparent;color:#fff}
+#kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:12px 12px 0}
+#kpi div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--mut);font-size:11px}
+#kpi b{display:block;font-size:20px;color:var(--navy)}#kpi b span{font-size:11px;font-weight:400;color:var(--mut)}
+#warn{margin:10px 12px 0;padding:8px 12px 8px 28px;background:#fff4e5;border:1px solid #f0c27b;border-radius:8px;color:#8a4b00}
+#warn:empty{display:none}
+#wrap{overflow:auto;margin:12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 18px rgba(15,42,67,.07)}
+table{border-collapse:collapse;table-layout:fixed;margin:8px}
+td{height:26px;padding:0 6px;white-space:nowrap;overflow:visible;box-sizing:border-box;line-height:22px}
+td.row{border-bottom:1px solid var(--line)}
+td.n{text-align:right}
+td.out{font-weight:600;color:var(--navy)}
+td.key{background:var(--out)}
+td.sec{background:var(--navy);color:#fff;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+td.ref{white-space:normal;line-height:15px;background:#f7f9fb;border:1px solid var(--line);font-size:12px}
+td.note{color:var(--mut);font-size:11px}
+td.guard{background:#fdecec;color:#a31621;text-align:right;font-weight:700;border-radius:6px}
+td.in{padding:2px}
+td input{width:100%;height:22px;box-sizing:border-box;border:1px solid var(--inb);border-radius:6px;background:var(--in);text-align:right;font:inherit;font-weight:600;color:#0b4f8a;padding:0 6px;display:block}
+td input:focus{outline:2px solid #1d6fd1;background:#fff}
+#copas{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px;margin:12px 12px 0}
+#copas section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+#copas h2{font-size:13px;margin:0;display:flex;justify-content:space-between;align-items:center;color:var(--navy)}
+#copas button{background:var(--navy);border-color:var(--navy)}
+pre{font:12.5px/1.5 inherit;font-family:inherit;white-space:pre-wrap;tab-size:22;margin:8px 0 0;user-select:text}
+#bc label{display:block;font-size:12px;color:var(--mut);margin-top:8px}
+#bc input{box-sizing:border-box;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--inb);border-radius:8px;background:var(--in);min-width:0;width:100%}
+.bcr{display:grid;grid-template-columns:52px 40px 1fr 1fr;gap:6px;align-items:center;margin-top:6px}
+#copas .bcr button,#copas .alt{background:#fff;color:var(--navy);border-color:var(--inb)}
+.bch{font-size:11px;color:var(--mut)}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#pasien{margin:12px 12px 0;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:10px 12px}
+#pasien h2{font-size:13px;margin:0 0 6px;color:var(--navy)}
+#pasien input,#pasien select,#pasien textarea{box-sizing:border-box;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--inb);border-radius:8px;background:var(--in);min-width:0}
+#pasien button{background:#fff;color:var(--navy);border-color:var(--inb);padding:8px 12px}
+#pasien button.on,#pasien #padd{background:var(--navy);border-color:var(--navy);color:#fff}
+.prow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#pnama{flex:2 1 160px}#pbed{flex:1 1 80px}
+#pinfo,#pmsg{color:var(--mut);font-size:12px;margin:6px 0 0}#perr{color:#b00020;font-weight:700}
+#pdata{width:100%;height:60px;margin-top:6px}#pakt[hidden]{display:none}#who{width:100%;font-size:12px;color:#ffd98a;font-weight:600}
+#bc input[readonly]{background:#f1f3f6;color:var(--navy);font-weight:700}
+#desk{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;align-items:start;max-width:1600px;margin:0 auto;padding:12px}
+#desk>div{min-width:0}#side{display:flex;flex-direction:column;gap:12px}
+#side>section,#main>#wrap,#main>#copas,#main>#bbrow,#main>#kpi,#main>#warn{margin:0}
+#main{display:flex;flex-direction:column;gap:12px}
+#side>#bc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#side h2{font-size:14px;margin:0 0 6px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+#side #bc button[data-c]{background:var(--navy);border-color:var(--navy);color:#fff}
+#side #bc .bcr button,#side #bc .alt{background:#fff;color:var(--navy);border-color:var(--inb)}
+body.wide #fit{display:none}body.wide pre,body.wide #side pre{font-size:14px}body.wide #copas{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bbrow{margin:12px 12px 0;color:var(--mut);display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}#bbrow select{max-width:80vw}select{font:inherit;padding:4px}
+footer{padding:0 16px 24px;color:var(--mut);font-size:12px}
+
+/* tema anak */
+:root{--navy:#1f4e79;--line:#e4eef6;--mut:#5d7085;--in:#eef8ff;--inb:#9fd3ee;--out:#eefaf5;--round:ui-rounded,"SF Pro Rounded","Nunito","Quicksand",Inter,"Segoe UI",system-ui,sans-serif}
+body{background-color:#f2f9ff;background-image:radial-gradient(#cfe8fb 1.5px,transparent 2px),radial-gradient(#ffdcd6 1.5px,transparent 2px);background-size:34px 34px;background-position:0 0,17px 17px}
+header{position:relative;overflow:hidden;background:linear-gradient(120deg,#2a7fc4,#27a9a3 55%,#6c7fd8);background-size:220% 220%;animation:sky 14s ease-in-out infinite;padding:14px 16px 40px;border-radius:0 0 26px 26px}
+header>*{position:relative;z-index:1}header h1{font-family:var(--round);font-size:20px;letter-spacing:.01em}.ttl{display:flex;gap:10px;align-items:center}.ttl small{display:block;color:#eafaff}
+header button{border-color:#ffffff88;background:#ffffff22;border-radius:999px}
+#who{color:#fff6c9}
+#deco{position:absolute;inset:0;z-index:0;pointer-events:none}
+#deco svg{position:absolute}
+.ecg{left:0;bottom:4px;width:100%;height:30px}.ecg path{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;opacity:.75;stroke-dasharray:260 900;animation:beat 4s linear infinite}
+.flt{animation:float 6s ease-in-out infinite;opacity:.5}
+#mas{width:68px;height:68px;border-radius:15px;box-shadow:0 3px 10px #0003;flex:none;animation:float 4s ease-in-out infinite}
+button{transition:transform .15s,box-shadow .15s;cursor:pointer}button:hover{transform:translateY(-1px);box-shadow:0 4px 10px #1f4e7922}button:active{transform:scale(.95)}
+#kpi div{position:relative;border:0;border-radius:16px;padding:10px 40px 10px 12px;box-shadow:0 3px 12px #1f4e7914;border-bottom:4px solid var(--c)}
+#kpi div:nth-child(1){--c:#4bb3ea}#kpi div:nth-child(2){--c:#8b8ff0}#kpi div:nth-child(3){--c:#ff8f80}#kpi div:nth-child(4){--c:#ffc24d}#kpi div:nth-child(5){--c:#35c3a3}#kpi div:nth-child(6){--c:#ef7fb4}
+#kpi div::after{content:"";position:absolute;right:10px;top:50%;width:24px;height:24px;margin-top:-12px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#kpi b{font-family:var(--round)}#kpi div.pop b{animation:pop .5s ease}
+#copas section,#side>#bc,#pasien,#wrap{border-radius:18px;border-color:#d7eaf7;box-shadow:0 4px 16px #1f4e7912}
+#pasien{border:2px solid #7fc4e8}
+#copas h2,#side h2,#pasien h2{font-family:var(--round)}
+h2 .ic{width:20px;height:20px;margin-right:7px;vertical-align:-5px;flex:none}h2 .lb{margin-right:auto}
+#copas button[data-c],#side #bc button[data-c],#pasien #padd,#pasien button.on{background:linear-gradient(135deg,#2a8fd0,#27a9a3);border-color:transparent;color:#fff;border-radius:999px}
+#copas .bcr button,#copas .alt,#side #bc .bcr button,#side #bc .alt,#pasien button{border-radius:999px}
+td.sec{background:#2a7fb8}td.sec.s2{background:#d1605a}td.sec.s3{background:#1f9684}
+td input{border-radius:9px}
+.rise{animation:rise .5s ease both}
+.spark{position:fixed;z-index:50;pointer-events:none;width:14px;height:14px;animation:spark .8s ease-out forwards}
+@keyframes sky{50%{background-position:100% 100%}}
+@keyframes beat{from{stroke-dashoffset:1160}to{stroke-dashoffset:0}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes heart{15%{transform:scale(1.35)}30%{transform:scale(1)}45%{transform:scale(1.2)}60%{transform:scale(1)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes pop{40%{transform:scale(1.14);color:#e8615a}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes spark{from{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y)) scale(.5)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#deco,.spark{display:none}}
+
+/* penjelasan */
+#jelas{margin:12px;background:#fff;border:1px solid #d7eaf7;border-radius:18px;padding:10px 12px;box-shadow:0 4px 16px #1f4e7912}
+#main>#jelas{margin:0}
+#jelas>summary,#jhead{font-family:var(--round);font-weight:700;color:var(--navy);font-size:14px}
+#jelas>summary{cursor:pointer}
+.jhint{color:var(--mut);font-size:12px;margin:6px 0}
+#jelas .acts button{color:var(--navy);border-color:var(--inb);background:#fff;border-radius:999px}
+.st{border:1px solid var(--line);border-radius:12px;margin-top:8px;padding:8px 10px}
+.st summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.sb p,#sheet p{margin:8px 0 4px;line-height:1.5}
+.fm{background:#f4faff;border-left:3px solid #4bb3ea;border-radius:8px;padding:6px 10px;margin:4px 0;line-height:1.6}
+.fm small{display:block;color:var(--mut)}
+#kpi div,td.out,#b24,#d24{cursor:pointer}
+#sheet{position:fixed;z-index:40;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);max-height:65vh;overflow:auto;box-sizing:border-box;background:#fff;border:2px solid #4bb3ea;border-bottom:0;border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #1f4e7933;font-size:13px}
+#sheet[hidden]{display:none}
+#jhead{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#jclose{background:var(--navy);border-color:var(--navy);color:#fff;border-radius:999px}
+@media print{#sheet{display:none}}
+</style></head><body>
+<header><div class="ttl"><h1>Kalkulator TPN HCU NEO</h1><small>Nutrisi parenteral neonatus · sheet MASTER TPN</small></div>
+<button id="fit">Pas layar</button><button id="reset">Nilai MASTER</button><button id="clear">Kosongkan input</button><div id="who"></div></header>
+<div id="kpi"></div>
+<ul id="warn"></ul>
+<div id="bbrow">Patokan kalori (kkal/ml): <label>ASI <select id="fa"><option value="0.7">0,7 (MASTER)</option><option value="0.67">0,67</option></select></label>
+<label>Susu formula / ASB <select id="fs"><option value="0.8">0,8 prematur, 24 kkal/30 ml (MASTER)</option><option value="0.73">0,73 post-discharge, 22 kkal/30 ml</option><option value="0.67">0,67 standar, 20 kkal/30 ml</option><option value="1">1,0 tinggi energi</option></select></label></div>
+<div id="copas"><section><h2>1. Kebutuhan cairan & kalori <button data-c="o1">Salin</button></h2><pre id="o1"></pre></section>
+<section><h2>2. Resep cairan <button data-c="o2">Salin</button></h2><pre id="o2"></pre></section>
+<section id="bc"><h2>3. Balance cairan (BC) <button data-c="o3">Salin</button></h2>
+<label>Tanggal <input id="bctgl" placeholder="dd/mm/yy"></label>
+<label>Kebutuhan cairan (ml/hari), pembagi % BC <input id="bckeb" inputmode="decimal" placeholder="mis. 97"></label>
+<div class="acts"><button class="alt" id="bcambil">Ambil dari kalkulator</button></div>
+<div class="bcr bch"><span>Jam</span><span></span><span>BC (ml)</span><span>Diuresis (D)</span></div>
+<div id="bcrows"></div>
+<pre id="o3"></pre>
+<div class="acts"><button class="alt" id="bcpakai">Pakai BC 24 jam di kalkulator</button><button class="alt" id="bchapus">Hapus BC</button></div></section></div>
+<section id="pasien"><h2>Pasien</h2><div id="perr"></div>
+<div class="prow" id="plist"></div>
+<div class="prow"><input id="pnama" placeholder="Nama / inisial pasien" autocomplete="off"><input id="pbed" placeholder="Bed" autocomplete="off"><button id="padd">+ Tambah pasien</button></div>
+<div id="pakt" hidden><div class="prow"><select id="pday" aria-label="Tanggal data"></select><button id="pbaru">Hari baru</button><button id="pdel">Hapus pasien</button></div></div>
+<p id="pinfo"></p>
+<details><summary>Cadangan data</summary><div class="prow"><button id="pback">Salin cadangan</button><button id="prest">Pulihkan dari kotak</button></div><textarea id="pdata" placeholder="Tempel teks cadangan di sini"></textarea><p id="pmsg"></p></details></section>
+<div id="wrap"><table id="t"></table></div>
+<footer>Ketik hanya di kotak biru. Ketuk kotak lain untuk melihat rumusnya: <b id="fx">–</b><br>Alat bantu hitung dari sheet MASTER TPN, belum divalidasi. Cek ulang sebelum meresepkan.</footer>
+<script>
+const D={"cols": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"], "w": {"A": 212, "B": 74, "C": 85, "D": 107, "E": 74, "F": 128, "G": 54, "H": 57, "I": 88, "J": 74, "K": 88, "L": 88, "M": 129, "N": 74}, "cells": {"A1": {"b": 1}, "B1": {"s": 12.0}, "C1": {"s": 12.0}, "D1": {"s": 12.0}, "E1": {"s": 12.0}, "F1": {"s": 12.0}, "G1": {"s": 12.0}, "H1": {"s": 12.0}, "I1": {"s": 12.0}, "J1": {"s": 12.0}, "K1": {"s": 12.0}, "L1": {"s": 12.0}, "M1": {"s": 12.0}, "N1": {"s": 12.0}, "A2": {"v": "ASI"}, "B2": {"v": 0.0, "bg": "#00B0F0", "s": 12.0}, "C2": {"v": "ml/24 jam"}, "D2": {"s": 12.0}, "E2": {"s": 12.0}, "F2": {"v": "ASI"}, "G2": {"f": 1}, "H2": {"v": "kkal"}, "I2": {"s": 12.0}, "J2": {"v": "Inf D"}, "K2": {"f": 1, "s": 12.0, "nf": "0.0"}, "L2": {"v": "%"}, "M2": {"s": 12.0}, "N2": {"s": 12.0}, "A3": {"v": "ASB"}, "B3": {"v": 0.0, "bg": "#00B0F0", "s": 12.0}, "C3": {"v": "ml/24 jam"}, "D3": {"s": 12.0}, "E3": {"s": 12.0}, "F3": {"v": "Formula"}, "G3": {"f": 1}, "H3": {"v": "kkal"}, "I3": {"s": 12.0}, "J3": {"v": "GIR "}, "K3": {"v": 5.0, "bg": "#00B0F0", "s": 12.0, "nf": "0.0"}, "L3": {"s": 12.0}, "M3": {"s": 12.0}, "N3": {"v": "CEK BALANCE"}, "A4": {"v": "Total Intake"}, "B4": {"f": 1}, "C4": {"v": "ml/24 jam"}, "D4": {"s": 12.0}, "E4": {"s": 12.0}, "F4": {"v": "Dextrose"}, "G4": {"f": 1, "s": 12.0, "nf": "0.0"}, "H4": {"v": "kkal"}, "I4": {"s": 12.0}, "J4": {"v": "D51/2"}, "K4": {"f": 1, "s": 12.0, "nf": "0"}, "L4": {"v": "ml"}, "M4": {"s": 12.0, "nf": "0"}, "N4": {"f": 1, "s": 12.0, "nf": "0"}, "A5": {"s": 12.0}, "B5": {"s": 12.0}, "C5": {"s": 12.0}, "D5": {"s": 12.0}, "E5": {"s": 12.0}, "F5": {"v": "Protein"}, "G5": {"f": 1}, "H5": {"v": "kkal"}, "I5": {"s": 12.0}, "J5": {"v": "D40%"}, "K5": {"f": 1, "s": 12.0, "nf": "0"}, "L5": {"v": "ml"}, "M5": {"s": 12.0}, "N5": {"s": 12.0}, "A6": {"v": "BC 24 jam"}, "B6": {"v": 0.0, "bg": "#00B0F0", "s": 12.0}, "C6": {"f": 1, "s": 12.0, "nf": "0.0"}, "D6": {"v": "%"}, "E6": {"s": 12.0}, "F6": {"v": "Lipid"}, "G6": {"f": 1}, "H6": {"v": "kkal"}, "I6": {"s": 12.0}, "J6": {"v": "KCL"}, "K6": {"v": 10.0, "bg": "#00B0F0", "s": 12.0}, "L6": {"v": "ml"}, "M6": {"s": 12.0}, "N6": {"s": 12.0}, "A7": {"s": 12.0}, "B7": {"s": 12.0}, "C7": {"s": 12.0}, "D7": {"s": 12.0}, "E7": {"s": 12.0}, "F7": {"s": 12.0}, "G7": {"s": 12.0}, "H7": {"s": 12.0}, "I7": {"s": 12.0}, "J7": {"v": "Ca Gluk"}, "K7": {"v": 10.0, "bg": "#00B0F0", "s": 12.0}, "L7": {"v": "ml"}, "M7": {"s": 12.0}, "N7": {"s": 12.0}, "A8": {"v": "Kebutuhan cairan"}, "B8": {"v": 80.0, "bg": "#00B0F0", "s": 12.0}, "C8": {"f": 1}, "D8": {"s": 12.0}, "E8": {"s": 12.0}, "F8": {"v": "NPC "}, "G8": {"f": 1, "s": 12.0, "nf": "0.0"}, "H8": {"s": 12.0}, "I8": {"s": 12.0}, "J8": {"v": "Glikofosfat"}, "L8": {"v": "ml"}, "M8": {"s": 12.0}, "N8": {"s": 12.0}, "A9": {"v": "Kebutuhan kalori "}, "B9": {"bg": "#00B0F0", "s": 12.0}, "C9": {"f": 1}, "D9": {"s": 12.0}, "E9": {"s": 12.0}, "F9": {"s": 12.0}, "G9": {"s": 12.0}, "H9": {"s": 12.0}, "I9": {"s": 12.0}, "J9": {"v": "TOTAL "}, "K9": {"f": 1, "nf": "0"}, "L9": {"v": "ml/hari"}, "M9": {"s": 12.0}, "N9": {"s": 12.0}, "A10": {"v": "BB "}, "B10": {"v": 10.0, "bg": "#00B0F0", "s": 12.0}, "C10": {"s": 12.0}, "D10": {"s": 12.0}, "E10": {"s": 12.0}, "F10": {"v": "Cakupan oral"}, "G10": {"f": 1, "s": 12.0, "nf": "0.0"}, "H10": {"v": "%"}, "I10": {"s": 12.0}, "J10": {"s": 12.0}, "K10": {"f": 1, "s": 12.0, "nf": "0.0"}, "L10": {"v": "ml/jam"}, "M10": {"s": 12.0}, "N10": {"s": 12.0}, "A11": {"v": "BB tertinggi"}, "B11": {"v": 23.0, "bg": "#00B0F0"}, "C11": {"s": 12.0}, "D11": {"s": 12.0}, "E11": {"s": 12.0}, "F11": {"v": "Cakupan parenteral"}, "G11": {"f": 1, "s": 12.0, "nf": "0.0"}, "H11": {"v": "%"}, "I11": {"s": 12.0}, "J11": {"s": 12.0}, "K11": {"s": 12.0}, "L11": {"s": 12.0}, "M11": {"s": 12.0}, "N11": {"s": 12.0}, "A12": {"v": "Cakupan enteral"}, "B12": {"f": 1}, "C12": {"v": "ml/24 jam"}, "D12": {"s": 12.0}, "E12": {"s": 12.0}, "F12": {"v": "Cakupan total "}, "G12": {"f": 1, "s": 12.0, "nf": "0.0"}, "H12": {"v": "%"}, "I12": {"s": 12.0}, "J12": {"v": "Aminosteril"}, "K12": {"f": 1, "nf": "0"}, "L12": {"v": "ml/hari"}, "M12": {"f": 1, "nf": "0.0"}, "N12": {"v": "ml/jam"}, "A13": {"s": 12.0}, "B13": {"f": 1, "s": 12.0, "nf": "0.0"}, "C13": {"v": "ml/kg/24 jam"}, "D13": {"s": 12.0}, "E13": {"s": 12.0}, "F13": {"s": 12.0}, "G13": {"s": 12.0}, "H13": {"s": 12.0}, "I13": {"s": 12.0}, "J13": {"v": "ISI DOSIS -->"}, "K13": {"v": 1.33, "bg": "#00B0F0", "s": 12.0}, "L13": {"s": 12.0}, "M13": {"s": 12.0}, "N13": {"s": 12.0}, "A14": {"s": 12.0}, "B14": {"f": 1}, "C14": {"v": "ml/3 jam"}, "D14": {"s": 12.0}, "E14": {"s": 12.0}, "F14": {"s": 12.0}, "G14": {"s": 12.0}, "H14": {"s": 12.0}, "I14": {"s": 12.0}, "J14": {"s": 12.0}, "K14": {"s": 12.0}, "L14": {"s": 12.0}, "M14": {"s": 12.0}, "N14": {"s": 12.0}, "A15": {"s": 12.0}, "B15": {"s": 12.0}, "C15": {"s": 12.0}, "D15": {"s": 12.0}, "E15": {"s": 12.0}, "F15": {"s": 12.0}, "G15": {"s": 12.0}, "H15": {"s": 12.0}, "I15": {"s": 12.0}, "J15": {"v": "Smofslipid"}, "K15": {"f": 1, "nf": "0"}, "L15": {"v": "ml"}, "M15": {"s": 12.0}, "N15": {"s": 12.0}, "A16": {"v": "Kebutuhan Cairan", "s": 12.0}, "B16": {"f": 1, "s": 12.0}, "C16": {"s": 12.0}, "D16": {"s": 12.0}, "E16": {"s": 12.0}, "F16": {"s": 12.0}, "G16": {"s": 12.0}, "H16": {"s": 12.0}, "I16": {"s": 12.0}, "J16": {"v": "ISI DOSIS -->"}, "K16": {"v": 0.0, "bg": "#00B0F0", "s": 12.0}, "L16": {"s": 12.0}, "M16": {"s": 12.0}, "N16": {"s": 12.0}, "A17": {"v": "Kebutuhan Enteral", "s": 12.0}, "B17": {"f": 1, "s": 12.0}, "C17": {"s": 12.0}, "D17": {"s": 12.0}, "E17": {"s": 12.0}, "F17": {"s": 12.0}, "G17": {"s": 12.0}, "H17": {"s": 12.0}, "I17": {"s": 12.0}, "J17": {"v": "Vitalipid"}, "K17": {"v": 0.0, "bg": "#00B0F0", "s": 12.0}, "L17": {"v": "ml"}, "M17": {"s": 12.0}, "N17": {"s": 12.0}, "A18": {"v": "Obat", "s": 12.0}, "B18": {"v": 100.0, "bg": "#00B0F0", "s": 12.0}, "C18": {"s": 12.0}, "D18": {"s": 12.0}, "E18": {"s": 12.0}, "F18": {"s": 12.0}, "G18": {"s": 12.0}, "H18": {"s": 12.0}, "I18": {"s": 12.0}, "J18": {"v": "Soluvit"}, "K18": {"v": 0.0, "bg": "#00B0F0", "s": 12.0}, "L18": {"v": "ml"}, "M18": {"s": 12.0}, "N18": {"s": 12.0}, "A19": {"v": "Transfusi", "s": 12.0}, "B19": {"v": 0.0, "bg": "#00B0F0", "s": 12.0}, "C19": {"s": 12.0}, "D19": {"s": 12.0}, "E19": {"v": "JANGAN DISENTUH", "b": 1}, "F19": {"s": 12.0}, "G19": {"s": 12.0}, "H19": {"s": 12.0}, "I19": {"s": 12.0}, "J19": {"v": "TOTAL"}, "K19": {"f": 1, "nf": "0"}, "L19": {"v": "ml/hari"}, "M19": {"s": 12.0}, "N19": {"s": 12.0}, "A20": {"v": "1/2 BC ", "s": 12.0}, "B20": {"f": 1, "s": 12.0}, "C20": {"v": "<- diisi (+/-) jika > 20% atau < 20% ", "s": 12.0}, "D20": {"s": 12.0}, "E20": {"f": 1, "bg": "#FF0000"}, "F20": {"s": 12.0}, "G20": {"s": 12.0}, "H20": {"s": 12.0}, "I20": {"s": 12.0}, "J20": {"s": 12.0}, "K20": {"f": 1, "s": 12.0, "nf": "0.0"}, "L20": {"v": "ml/jam"}, "M20": {"s": 12.0}, "N20": {"s": 12.0}, "A21": {"v": "TOTAL", "s": 12.0}, "B21": {"f": 1, "s": 12.0, "nf": "0"}, "C21": {"v": "ml/hari", "s": 12.0}, "D21": {"s": 12.0}, "E21": {"s": 12.0}, "F21": {"s": 12.0}, "G21": {"s": 12.0}, "H21": {"s": 12.0}, "I21": {"s": 12.0}, "J21": {"s": 12.0}, "K21": {"s": 12.0}, "L21": {"s": 12.0}, "M21": {"s": 12.0}, "N21": {"s": 12.0}, "A22": {"v": "Kebutuhan parenteral", "s": 12.0}, "B22": {"f": 1, "s": 12.0, "nf": "0.0"}, "C22": {"v": "ml/jam", "s": 12.0}, "D22": {"s": 12.0}, "E22": {"s": 12.0}, "F22": {"s": 12.0}, "G22": {"s": 12.0}, "H22": {"s": 12.0}, "I22": {"s": 12.0}, "J22": {"v": "KCL ", "b": 1, "bd": "lrt"}, "K22": {"v": "1-2 ml/KG", "b": 1, "bd": "t"}, "L22": {"b": 1, "bd": "t"}, "M22": {"b": 1, "bd": "rt"}, "N22": {"s": 12.0}, "A23": {"v": "Cairan TPN (berdasarkan target hari ini)"}, "B23": {"v": 1100.0, "bg": "#00B0F0"}, "C23": {"v": "ml/hari", "s": 12.0}, "D23": {"s": 12.0}, "E23": {"s": 12.0}, "F23": {"s": 12.0}, "G23": {"s": 12.0}, "H23": {"s": 12.0}, "I23": {"s": 12.0}, "J23": {"v": "Ca Gluk", "b": 1, "bd": "lrtb"}, "K23": {"v": "2 ml/kg", "b": 1, "bd": "tb"}, "L23": {"b": 1, "bd": "tb"}, "M23": {"b": 1, "bd": "rtb"}, "N23": {"s": 12.0}, "A24": {"s": 12.0}, "B24": {"s": 12.0}, "C24": {"s": 12.0}, "D24": {"s": 12.0}, "E24": {"s": 12.0}, "F24": {"s": 12.0}, "G24": {"s": 12.0}, "H24": {"s": 12.0}, "I24": {"s": 12.0}, "J24": {"v": "Glikofosfat", "b": 1, "bd": "lr"}, "K24": {"v": "1 ml/kg  (1/2 nya Ca gluk)", "b": 1}, "L24": {"b": 1}, "M24": {"b": 1, "bd": "r"}, "N24": {"s": 12.0}, "A25": {"v": "Enteral Range", "s": 12.0}, "B25": {"s": 12.0}, "C25": {"v": "ml/kg/24 jam", "s": 12.0}, "D25": {"s": 12.0}, "E25": {"v": "ml/3 jam", "s": 12.0}, "F25": {"v": "Parenteral Range", "s": 12.0}, "G25": {"s": 12.0}, "H25": {"s": 12.0}, "I25": {"s": 12.0}, "J25": {"v": "Aminos", "b": 1, "bd": "lrtb"}, "K25": {"v": "mulai 2gr/kg/hari s.d. 4 gr/kg/hari, naik bertahap ", "b": 1, "bd": "tb"}, "L25": {"b": 1, "bd": "tb"}, "M25": {"b": 1, "bd": "rtb"}, "N25": {"s": 12.0}, "A26": {"v": "Range Bawah -->", "s": 12.0}, "B26": {"v": 40.0, "bg": "#00B0F0", "s": 12.0}, "C26": {"f": 1, "s": 12.0, "nf": "0"}, "D26": {"s": 12.0}, "E26": {"f": 1, "s": 12.0, "nf": "0"}, "F26": {"f": 1, "s": 12.0, "nf": "0"}, "G26": {"s": 12.0}, "H26": {"s": 12.0}, "I26": {"s": 12.0}, "J26": {"v": "Smof", "b": 1, "bd": "lrb"}, "K26": {"v": "mulai 1-3gr/kg/hari, naik bertahap (0,5 per hari)", "b": 1, "bd": "b"}, "L26": {"b": 1, "bd": "b"}, "M26": {"b": 1, "bd": "rb"}, "N26": {"s": 12.0}, "A27": {"v": "Range Atas --> ", "s": 12.0}, "B27": {"v": 56.0, "bg": "#00B0F0", "s": 12.0}, "C27": {"f": 1, "s": 12.0, "nf": "0"}, "D27": {"s": 12.0}, "E27": {"f": 1, "s": 12.0, "nf": "0"}, "F27": {"f": 1, "s": 12.0, "nf": "0"}, "G27": {"s": 12.0}, "H27": {"s": 12.0}, "I27": {"s": 12.0}, "J27": {"s": 12.0}, "K27": {"s": 12.0}, "L27": {"s": 12.0}, "M27": {"s": 12.0}, "N27": {"s": 12.0}, "A28": {"s": 12.0}, "B28": {"s": 12.0}, "C28": {"s": 12.0}, "D28": {"s": 12.0}, "E28": {"s": 12.0}, "F28": {"s": 12.0}, "G28": {"s": 12.0}, "H28": {"s": 12.0}, "I28": {"s": 12.0}, "J28": {"s": 12.0}, "K28": {"s": 12.0}, "L28": {"s": 12.0}, "M28": {"s": 12.0}, "N28": {"s": 12.0}, "A29": {"v": "YANG DIEDIT YANG KOTAK WARNA BIRU", "b": 1}, "B29": {"s": 12.0}, "C29": {"bg": "#00B0F0"}, "D29": {"s": 12.0}, "E29": {"s": 12.0}, "F29": {"s": 12.0}, "G29": {"s": 12.0}, "H29": {"s": 12.0}, "I29": {"s": 12.0}, "J29": {"s": 12.0}, "K29": {"s": 12.0}, "L29": {"s": 12.0}, "M29": {"s": 12.0}, "N29": {"s": 12.0}, "A30": {"v": "YANG KOTAK PUTIH DILARANG KERAS DIEDIT", "b": 1}, "B30": {"b": 1}, "C30": {"s": 12.0}, "D30": {"s": 12.0}, "E30": {"s": 12.0}, "F30": {"s": 12.0}, "G30": {"s": 12.0}, "H30": {"s": 12.0}, "I30": {"s": 12.0}, "J30": {"s": 12.0}, "K30": {"s": 12.0}, "L30": {"s": 12.0}, "M30": {"s": 12.0}, "N30": {"s": 12.0}, "A31": {"v": "MASTER JANGAN DIUTIK-UTIK ", "b": 1}, "B31": {"b": 1}, "C31": {"s": 12.0}, "D31": {"s": 12.0}, "E31": {"s": 12.0}, "F31": {"s": 12.0}, "G31": {"s": 12.0}, "H31": {"s": 12.0}, "I31": {"s": 12.0}, "J31": {"s": 12.0}, "K31": {"s": 12.0}, "L31": {"s": 12.0}, "M31": {"s": 12.0}, "N31": {"s": 12.0}, "A32": {"v": "HANYA UNTUK DUPLIKAT SAJA ", "b": 1}, "B32": {"s": 12.0}, "C32": {"s": 12.0}, "D32": {"s": 12.0}, "E32": {"s": 12.0}, "F32": {"s": 12.0}, "G32": {"s": 12.0}, "H32": {"s": 12.0}, "I32": {"s": 12.0}, "J32": {"s": 12.0}, "K32": {"s": 12.0}, "L32": {"s": 12.0}, "M32": {"s": 12.0}, "N32": {"s": 12.0}}};
+const F={
+G2:["=B2*patokan ASI",g=>g('B2')*(+val.fa||.7)],G3:["=B3*patokan susu",g=>g('B3')*(+val.fs||.8)],B4:["=SUM(B2:B3)",g=>g('B2')+g('B3')],
+C6:["=(B6/C8)*100",g=>div(g('B6'),g('C8'))*100],C8:["=B8*B10",g=>g('B8')*g('B10')],C9:["=B9*B11",g=>g('B9')*g('B11')],
+B12:["=B4",g=>g('B4')],B13:["=B12/B10",g=>div(g('B12'),g('B10'))],B14:["=B12/8",g=>g('B12')/8],
+B16:["=C8",g=>g('C8')],B17:["=B12",g=>g('B12')],
+E20:['=IF(C6>20,"-","+")',g=>g('C6')>20?'-':'+'],
+B20:['=IF(C6>=20,E20&(1/2*B6),IF(C6<=-20,E20&(-1/2*B6),0))',g=>{const c=g('C6');return c>=20?num(g('E20')+String(g('B6')/2)):c<=-20?num(g('E20')+String(-g('B6')/2)):0}],
+B21:["=B16-B17-B18-B19+B20",g=>g('B16')-g('B17')-g('B18')-g('B19')+g('B20')],B22:["=B21/24",g=>g('B21')/24],
+C26:["=B26/B10",g=>div(g('B26'),g('B10'))],C27:["=B27/B10",g=>div(g('B27'),g('B10'))],E26:["=B26/8",g=>g('B26')/8],E27:["=B27/8",g=>g('B27')/8],
+F26:["=B16-B27-B18-B19+B20",g=>g('B16')-g('B27')-g('B18')-g('B19')+g('B20')],F27:["=B16-B26-B18-B19+B20",g=>g('B16')-g('B26')-g('B18')-g('B19')+g('B20')],
+K2:["=(K3*B10*6)/K10",g=>div(g('K3')*g('B10')*6,g('K10'))],
+K4:["=K9-K8-K7-K6-K5",g=>g('K9')-g('K8')-g('K7')-g('K6')-g('K5')],K5:["=((K2-5)/35)*K9",g=>(g('K2')-5)/35*g('K9')],
+K9:["=B23-K12-K19",g=>g('B23')-g('K12')-g('K19')],K10:["=K9/24",g=>g('K9')/24],N4:["=K4+K5+K6+K7+K8",g=>g('K4')+g('K5')+g('K6')+g('K7')+g('K8')],
+K12:["=K13*B10*10",g=>g('K13')*g('B10')*10],M12:["=K12/24",g=>g('K12')/24],K15:["=K16*B10*5",g=>g('K16')*g('B10')*5],
+K19:["=K15+K17+K18",g=>g('K15')+g('K17')+g('K18')],K20:["=K19/24",g=>g('K19')/24],
+G4:["=((K4+K5)*(4*K2))/100",g=>(g('K4')+g('K5'))*4*g('K2')/100],G5:["=K12*0.4",g=>g('K12')*.4],G6:["=K15*1.8",g=>g('K15')*1.8],
+G8:["=((G4+G6)*6.25)/(K12/10)",g=>div((g('G4')+g('G6'))*6.25,g('K12')/10)],
+G10:["=((G2+G3)/C9)*100",g=>div(g('G2')+g('G3'),g('C9'))*100],G11:["=((G4+G5+G6)/C9)*100",g=>div(g('G4')+g('G5')+g('G6'),g('C9'))*100],
+G12:["=G10+G11",g=>g('G10')+g('G11')]};
+const div=(a,b)=>b===0?NaN:a/b, num=s=>{const n=Number(String(s).replace('+-','-').replace('--',''));return n};
+const INPUT=Object.keys(D.cells).filter(k=>D.cells[k].bg==='#00B0F0'&&k!=='C29').concat(['B9','K8']).filter((k,i,a)=>a.indexOf(k)===i);
+const master=Object.fromEntries(INPUT.map(k=>[k,D.cells[k]?.v??'']));
+let val={...master};
+function calc(){const memo={};const g=k=>{if(k in memo)return memo[k];
+ if(F[k])return memo[k]=F[k][1](g);
+ const n=parseFloat(String(val[k]??'').replace(',','.'));return memo[k]=isNaN(n)?0:n};
+ Object.keys(F).forEach(g);return g}
+function show(v,nf){if(typeof v==='string')return v;if(!isFinite(v))return '#DIV/0!';
+ if(nf==='0')return v.toFixed(0);if(nf==='0.0')return v.toFixed(1);return String(+v.toFixed(2))}
+Object.assign(D.w,{A:246,D:108,I:30,J:96,M:108,N:104});
+D.cols=D.cols.slice(0,12);D.w.L=110;
+const t=document.getElementById('t'),td={};
+t.style.width=(D.cols.reduce((s,c)=>s+D.w[c],0))+'px';
+t.innerHTML='<colgroup>'+D.cols.map(c=>`<col style="width:${D.w[c]}px">`).join('')+'</colgroup>';
+for(let r=1;r<=32;r++){const tr=t.insertRow();
+ for(const c of D.cols){const k=c+r,d=D.cells[k]||{},e=tr.insertCell();td[k]=e;
+  if(INPUT.includes(k)){e.className='in';e.innerHTML=`<input inputmode="decimal" aria-label="${k}">`;const i=e.firstChild;i.oninput=()=>{val[k]=i.value;update()};}
+  else if(F[k]){e.className='n';e.onclick=()=>document.getElementById('fx').textContent=k+'  '+F[k][0]}
+  else if(d.v!==undefined){e.textContent=d.v;if(typeof d.v==='number')e.className='n'}}}
+const SEC={A1:['Intake & kebutuhan cairan',5],F1:['Kalori & cakupan',3],J1:['Komposisi TPN',3]};
+for(const k in SEC){const [x,n]=SEC[k],e=td[k];let m=e.nextSibling;for(let i=1;i<n;i++){const nx=m.nextSibling;m.remove();m=nx}e.colSpan=n;e.className='sec';e.textContent=x}
+const each=(cs,rs,f)=>{for(const c of cs)for(let r=rs[0];r<=rs[1];r++)f(td[c+r],c+r)};
+each('ABCD',[2,27],e=>e.classList.add('row'));each('FGH',[2,12],e=>e.classList.add('row'));each('JKL',[2,20],e=>e.classList.add('row'));
+each('JKL',[22,26],e=>e.classList.add('ref'));each('ABC',[29,32],e=>e.classList.add('note'));td.C29.style.cssText='background:var(--in);border:1px solid var(--inb)';
+for(const [k,to,label,unit,r] of [['N4','K11','CEK BALANCE','ml',11],['M12','K14','Aminosteril/jam','ml/jam',14]]){
+ td[k]=td[to];td[k].className='n';td[k].onclick=()=>document.getElementById('fx').textContent=k+'  '+F[k][0];
+ td['J'+r].textContent=label;td['L'+r].textContent=unit;for(const c of 'JKL')td[c+r].classList.add('row')}
+D.cells.K11=D.cells.N4;D.cells.K14=D.cells.M12;
+for(const k in F)td[k].classList.add('out');for(const k of ['B21','B22','G12','K4','K5','K9','K10','K12','K15'])td[k].classList.add('key');
+for(let r=22;r<=26;r++){td['L'+r].remove();td['K'+r].colSpan=2}
+td.E19.className='note';td.E20.className='guard';
+const KPI=[['D5 ½','K4','ml','0'],['D40%','K5','ml','0'],['Aminosteril','K12','ml/hari','0'],['Smofslipid','K15','ml','0'],['Volume campuran','K9','ml/hari','0'],['Kecepatan TPN','K10','ml/jam','0.0']];
+const f1=n=>isFinite(n)?String(+n.toFixed(1)):'-', r0=n=>isFinite(n)?n.toFixed(0):'-';
+const c1=n=>isFinite(n)?n.toFixed(1).replace('.',','):'-';
+function copas(g,blocked){const bb='B10', k=n=>n===0?'0':c1(n);
+ let par=`Kebutuhan parenteral ${f1(g('B16'))} ml - enteral ${f1(g('B17'))} ml - obat ${f1(g('B18'))} ml - transfusi ${f1(g('B19'))} ml`;
+ if(g('B20'))par+=` ${g('B20')<0?'-':'+'} 1/2 BC ${f1(Math.abs(g('B20')))} ml`;
+ const o1=[`Kebutuhan cairan : ${f1(g('B8'))} x ${f1(g(bb))==='-'?'-':+g(bb).toFixed(3)} kg = ${f1(g('C8'))} ml/hari`,
+ `Kebutuhan kalori : ${f1(g('B9'))} x ${+g('B11').toFixed(3)} kg = ${f1(g('C9'))} kkal/hari`,'',
+ `${par} =  ${f1(g('B21'))} ml/hari = ${f1(g('B22'))} cc/jam`,'',
+ `ASI\t${k(g('G2'))}\tkkal`,`Formula\t${k(g('G3'))}\tkkal`,`Dextrose\t${k(g('G4'))}\tkkal`,`Protein\t${k(g('G5'))}\tkkal`,`Lipid\t${k(g('G6'))}\tkkal`,'',
+ `NPC\t${c1(g('G8'))}`,'',`Cakupan oral\t${c1(g('G10'))}\t%`,`Cakupan parenteral\t${c1(g('G11'))}\t%`,`Cakupan total\t${c1(g('G12'))}\t%`].join('\n');
+ const parts=[['D5 1/2 NS','K4'],['D40%','K5'],['KCL','K6'],['Ca Glukonas','K7'],['Glikofosfat','K8']].filter(([,c])=>g(c)).map(([n,c])=>`${n} ${r0(g(c))} ml`).join(' + ');
+ const o2=[`Inf D ${f1(g('K2'))} (GIR ${f1(g('K3'))}) = ${parts} = ${r0(g('K9'))} ml/hari = ${f1(g('K10'))} ml/jam`];
+ if(g('K12'))o2.push(`- Inf Aminosteril 10% (${+g('K13').toFixed(2)} gr/kg/hari) = ${r0(g('K12'))} ml/hari = ${f1(g('M12'))} ml/jam`);
+ if(g('K19')){const l=[];if(g('K15'))l.push(`Inf Smoflipid 20% (${+g('K16').toFixed(2)} g/kg/hari) ${r0(g('K15'))} ml`);
+  if(g('K17'))l.push(`vitalipid ${f1(g('K17'))} ml`);if(g('K18'))l.push(`soluvit ${f1(g('K18'))} ml`);
+  o2.push(`- ${l.join(' + ')} = ${f1(g('K19'))} ml/hari = ${f1(g('K20'))} ml/jam`)}
+ const no='Belum bisa disalin: '+blocked;
+ document.getElementById('o1').textContent=blocked?no:o1;document.getElementById('o2').textContent=blocked?no:o2.join('\n');
+ document.querySelectorAll('[data-c=o1],[data-c=o2]').forEach(b=>b.disabled=!!blocked)}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const p=document.getElementById(b.dataset.c);
+ try{await navigator.clipboard.writeText(p.textContent);b.textContent='Tersalin'}catch(e){getSelection().selectAllChildren(p);b.textContent='Teks dipilih, salin manual'}
+ setTimeout(()=>b.textContent='Salin',2000)});
+for(const id of ['fa','fs'])document.getElementById(id).onchange=e=>{val[id]=e.target.value;update()};
+function update(){const g=calc();
+ for(const k in F)td[k].textContent=show(g(k),D.cells[k]?.nf);
+ document.getElementById('kpi').innerHTML=KPI.map(([l,k,u,nf])=>`<div>${l}<b>${show(g(k),nf)} <span>${u}</span></b></div>`).join('');
+ const w=[];const bad=INPUT.filter(k=>{const s=String(val[k]).trim().replace(',','.');return s!==''&&isNaN(Number(s))});
+ if(bad.length)w.push('Isian bukan angka (dihitung 0): '+bad.join(', '));
+ if(g('K4')<0)w.push('D5 1/2 (K4) negatif: komposisi tidak bisa dibuat.');
+ if(g('K5')<0)w.push('D40% (K5) negatif: GIR menghasilkan dekstrosa < 5%.');
+ if(g('K9')<0)w.push('Volume TPN (K9) negatif.');
+ if(g('C6')===20)w.push('Balance tepat 20%: rumus asli MENAMBAH 1/2 BC (tanda +), bukan mengurangi. Cek manual.');
+ const miss=[['B8','kebutuhan cairan'],['B9','kebutuhan kalori'],['B10','BB'],['B11','BB tertinggi'],['B23','cairan TPN'],['K3','GIR']].filter(([c])=>!(g(c)>0)).map(x=>x[1]);
+ persist();
+ copas(g,miss.length?'isi '+miss.join(', ')+'.':(bad.length||g('K4')<0||g('K5')<0||g('K9')<0)?'perbaiki peringatan di atas.':'');
+ document.getElementById('warn').innerHTML=w.map(x=>`<li>${x}</li>`).join('')}
+function fill(o){val={fa:val.fa,fs:val.fs,...o};document.getElementById('fa').value=val.fa||'0.7';document.getElementById('fs').value=val.fs||'0.8';for(const k of INPUT)td[k].firstChild.value=val[k];update()}
+document.getElementById('reset').onclick=()=>fill(master);
+document.getElementById('clear').onclick=e=>{const b=e.target;if(cur&&!b.dataset.y){b.dataset.y=1;b.textContent='Ketuk lagi: kosongkan data pasien ini';setTimeout(()=>{delete b.dataset.y;b.textContent='Kosongkan input'},3000);return}delete b.dataset.y;b.textContent='Kosongkan input';fill(Object.fromEntries(INPUT.map(k=>[k,''])))};
+let fitted=false;document.getElementById('fit').onclick=e=>{fitted=!fitted;t.style.zoom=fitted?Math.min(1,(innerWidth-16)/t.offsetWidth):1;e.target.textContent=fitted?'Ukuran asli':'Pas layar'};
+const JAM=[['06','06.00'],['14','14.00'],['21','21.00'],['24','24 jam']], KEY='tpn-bc-v1', $=i=>document.getElementById(i);
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)};
+let bc={};try{bc=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+$('bcrows').innerHTML=JAM.map(([k,l])=>`<div class="bcr"><span>${l}</span><button type="button" data-pm="${k}" aria-label="Ganti tanda BC ${l}">±</button><input id="b${k}" inputmode="decimal" aria-label="BC ${l}"><input id="d${k}" inputmode="decimal" aria-label="Diuresis ${l}"></div>`).join('');
+const BCID=['bctgl','bckeb',...JAM.flatMap(([k])=>['b'+k,'d'+k])];
+const nz=s=>{s=String(s||'').trim().replace('\u2212','-').replace(',','.');return s===''?null:Number(s)};
+function sum24(){const a=['b06','b14','b21'].map(i=>nz($(i).value));$('b24').value=a.every(x=>x!==null&&!isNaN(x))?String(+(a[0]+a[1]+a[2]).toFixed(2)):''}
+function avgD(){const a=['d06','d14','d21'].map(i=>nz($(i).value));$('d24').value=a.every(x=>x!==null&&!isNaN(x))?String(+((a[0]+a[1]+a[2])/3).toFixed(1)):''}
+function bcOut(){sum24();avgD();const keb=nz($('bckeb').value),lines=[],err=[];
+ for(const [k,l] of JAM){const raw=$('b'+k).value.trim().replace('\u2212','-').replace(',','.'),v=nz(raw),d=$('d'+k).value.trim().replace(',','.');
+  if(v===null&&!d)continue;
+  if(v===null||isNaN(v)||(d&&isNaN(Number(d)))){err.push(l);continue}
+  const p=v/keb*100,ps=Math.abs(p)>=10?p.toFixed(0):p.toFixed(1),sg=v>0?'+':'';
+  lines.push(`${l} BC ${sg}${raw.replace(/^\+/,'')} ml (${sg}${ps}%)${d?' D '+d:''}`)}
+ const no=!(keb>0)?'Isi kebutuhan cairan dulu.':err.length?'Lengkapi atau perbaiki isian '+err.join(', ')+'.':!lines.length?'Isi BC dan diuresis.':'';
+ $('o3').textContent=no||[$('bctgl').value,...lines].join('\n');
+ document.querySelector('[data-c=o3]').disabled=!!no}
+function bcSave(){sum24();avgD();if(cur){persist()}else{for(const i of BCID)bc[i]=$(i).value;try{localStorage.setItem(KEY,JSON.stringify(bc))}catch(e){}}bcOut()}
+for(const i of BCID){$(i).value=bc[i]||'';$(i).oninput=bcSave}
+if(!$('bctgl').value)$('bctgl').value=today();
+$('d24').readOnly=true;$('d24').placeholder='otomatis';$('b24').readOnly=true;$('b24').placeholder='otomatis';document.querySelector('[data-pm="24"]').style.visibility='hidden';
+document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const e=$('b'+b.dataset.pm),v=e.value.trim();e.value=/^[-\u2212]/.test(v)?v.slice(1):'-'+v.replace(/^\+/,'');bcSave()});
+$('bcambil').onclick=()=>{const c=calc()('C8');if(c>0){$('bckeb').value=+c.toFixed(1);bcSave()}};
+$('bcpakai').onclick=e=>{const v=nz($('b24').value);if(v===null||isNaN(v)){e.target.textContent='BC 24 jam masih kosong'}else{val.B6=String(v);td.B6.firstChild.value=val.B6;update();e.target.textContent='Masuk ke BC 24 jam'}setTimeout(()=>e.target.textContent='Pakai BC 24 jam di kalkulator',2000)};
+$('bchapus').onclick=e=>{if(e.target.dataset.y){for(const i of BCID)if(!cur||/^[bd]\d/.test(i))$(i).value='';if(!cur)$('bctgl').value=today();bcSave();delete e.target.dataset.y;e.target.textContent='Hapus BC'}else{e.target.dataset.y=1;e.target.textContent='Ketuk lagi untuk hapus';setTimeout(()=>{delete e.target.dataset.y;e.target.textContent='Hapus BC'},3000)}};
+bcOut();
+const PKEY='tpn-pasien-v1';let P={list:[],active:null},cur=null,day=null,ready=false;
+try{const x=JSON.parse(localStorage.getItem(PKEY));if(x&&Array.isArray(x.list))P=x}catch(e){}
+const iso=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const tgl=k=>k.slice(8)+'/'+k.slice(5,7)+'/'+k.slice(2,4);
+function store(){try{localStorage.setItem(PKEY,JSON.stringify(P));$('perr').textContent=''}catch(e){$('perr').textContent='Penyimpanan HP tidak bisa dipakai: data pasien TIDAK tersimpan.'}}
+function persist(){if(!ready||!cur)return;const v={fa:val.fa,fs:val.fs};for(const k of INPUT)v[k]=val[k];
+ const b={};for(const i of BCID)b[i]=$(i).value;cur.days[day]={val:v,bc:b};store()}
+const label=p=>p.nama+(p.bed?' · '+p.bed:'');
+const blank=()=>Object.fromEntries(INPUT.map(k=>[k,'']));
+function setBC(b){for(const i of BCID)$(i).value=b[i]||'';bcOut()}
+function show1(p,d){ready=false;cur=p;day=d;P.active=p.id;const e=p.days[d];
+ val={};fill({...blank(),...e.val});document.getElementById('fa').value=val.fa||'0.7';document.getElementById('fs').value=val.fs||'0.8';
+ setBC(e.bc||{});ready=true;store();drawP()}
+function scratch(){ready=false;cur=null;day=null;P.active=null;store();val={};fill(blank());setBC({bctgl:today()});drawP()}
+function drawP(msg){const L=$('plist');L.textContent='';
+ for(const p of P.list){const b=document.createElement('button');b.className='chip'+(cur===p?' on':'');b.textContent=label(p);b.onclick=()=>show1(p,Object.keys(p.days).sort().pop());L.appendChild(b)}
+ $('pakt').hidden=!cur;$('reset').hidden=!!cur;
+ $('who').textContent=cur?'Pasien: '+label(cur)+' · data '+tgl(day):'Tanpa pasien (tidak tersimpan per pasien)';
+ if(!cur){$('pinfo').textContent=P.list.length?'Ketuk nama pasien untuk membuka datanya.':'Belum ada pasien. Pasien pertama mengambil isian yang sedang tampil.';return}
+ const s=$('pday');s.textContent='';for(const k of Object.keys(cur.days).sort().reverse())s.add(new Option(tgl(k)+(k===iso()?' (hari ini)':''),k,false,k===day));
+ $('pinfo').textContent=msg||(day!==iso()?'Yang tampil data '+tgl(day)+', bukan hari ini. Perubahan tersimpan ke tanggal itu; untuk hari ini tekan "Hari baru".':'Perubahan otomatis tersimpan.')}
+$('padd').onclick=()=>{const nama=$('pnama').value.trim(),bed=$('pbed').value.trim();if(!nama){$('pinfo').textContent='Isi nama pasien dulu.';return}
+ const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),nama,bed,days:{}},d=iso();
+ const first=!P.list.length&&!cur;const v=first?{...val}:blank(),b={};
+ if(first)for(const i of BCID)b[i]=$(i).value;delete v.bcx;b.bctgl=tgl(d);
+ p.days[d]={val:v,bc:b};P.list.push(p);$('pnama').value=$('pbed').value='';show1(p,d)};
+$('pday').onchange=e=>show1(cur,e.target.value);
+$('pbaru').onclick=()=>{const d=iso();if(cur.days[d]){show1(cur,d);drawP('Data hari ini sudah ada.');return}
+ const last=Object.keys(cur.days).sort().pop(),o=cur.days[last],v={...o.val,B6:'',B19:''};
+ cur.days[d]={val:v,bc:{bctgl:tgl(d),bckeb:o.bc.bckeb||''}};show1(cur,d);
+ drawP('Disalin dari '+tgl(last)+'. BC, BC 24 jam, dan transfusi dikosongkan; periksa semua angka.'+(o.bc.b24?' BC 24 jam terakhir: '+o.bc.b24+' ml.':''))};
+const twice=(btn,text,fn)=>{btn.onclick=()=>{if(btn.dataset.y){delete btn.dataset.y;btn.textContent=text;fn()}else{btn.dataset.y=1;btn.textContent='Ketuk lagi untuk hapus';setTimeout(()=>{delete btn.dataset.y;btn.textContent=text},3000)}}};
+twice($('pdel'),'Hapus pasien',()=>{P.list=P.list.filter(p=>p!==cur);scratch()});
+$('pback').onclick=async()=>{const t=JSON.stringify(P);$('pdata').value=t;try{await navigator.clipboard.writeText(t);$('pmsg').textContent='Cadangan tersalin. Isinya data pasien, simpan di tempat aman.'}catch(e){$('pdata').select();$('pmsg').textContent='Salin teks di kotak secara manual.'}};
+$('prest').onclick=()=>{try{const x=JSON.parse($('pdata').value);const ok=x.list.filter(p=>p.id&&p.nama&&p.days&&Object.keys(p.days).length);if(!ok.length)throw 0;
+ for(const p of ok){let q=P.list.find(a=>a.id===p.id);if(!q){P.list.push(p)}else q.days={...p.days,...q.days}}
+ store();drawP();$('pmsg').textContent=ok.length+' pasien dipulihkan.'}catch(e){$('pmsg').textContent='Teks cadangan tidak dikenali.'}};
+const mq=matchMedia('(min-width:1150px)');
+const desk=document.createElement('div');desk.id='desk';desk.innerHTML='<div id="side"></div><div id="main"></div>';
+function fit(){if(mq.matches){t.style.zoom=1;const w=$('wrap').clientWidth-18;t.style.zoom=Math.min(1.1,w/t.offsetWidth)}}
+function layout(){const on=mq.matches,foot=document.querySelector('footer');document.body.classList.toggle('wide',on);
+ if(on){document.body.insertBefore(desk,foot);$('side').append($('pasien'),$('bc'));$('main').append($('kpi'),$('warn'),$('bbrow'),$('copas'),$('wrap'));fit()}
+ else if(desk.isConnected){$('copas').append($('bc'));for(const i of ['kpi','warn','bbrow','copas','pasien','wrap'])document.body.insertBefore($(i),foot);desk.remove();t.style.zoom=1;fitted=false;$('fit').textContent='Pas layar'}}
+mq.addEventListener('change',layout);addEventListener('resize',fit);
+window.claude?.hot?.snapshot(()=>val);
+const start=d=>{fill({...master,...(d||{})});const p=P.list.find(a=>a.id===P.active);if(p)show1(p,Object.keys(p.days).sort().pop());else{ready=true;drawP()}};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+layout();
+</script><script>
+(()=>{const q=s=>document.querySelector(s),svg=(b,a='')=>`<svg viewBox="0 0 24 24" ${a} aria-hidden="true">${b}</svg>`;
+const mas=`<img id="mas" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAMAAAC8EZcfAAACWFBMVEUtqZyf3Zlw16ekW1Gd2ZWf3Zeh3ZnMdWEninZIJhZZYFNfvphwy56ZpqP2wXjC3rUA//9dVjhkopZtyp57ycK66eTyi4VyhFpcvZh0z6DmlW0vsJlVVVVev5qqqlW/kFeZzGb2+vWT1ppwyJvG6M1RuJk1q5b7y6i35M0AAACt2sug3Jj61LL089bW5+XJ2daRx7OQuKw6sZlVh3dsqJH668pvl4x7UjptRjGzycVRqItzt6uGzJeqxrdttZL0uJmNqqVOeG2Q16RQl3iu46fk7OmS1pmmuraBVT1zxqyr2a3a8uY3ZVlOt5mX1cbNlnWHpZsnWE+udVg1rJeUZ03P8taIWkLPqYhZmIW0hmxpi4Ptp4rUtpFYNSN0qqLtxpowmYQtlH3MiG2l5Z2ImpJmOylnh3h406P4tmQbUkiSy8FRuaGraVKzlXRGa2JdwZtXjILMpXcXTEJ2ypuvp4tWwqGb4aGve2T34rtVqqrTxa/zqln028fQnYJxd3APRTuHtpRvdlY7bGE2taBwaFOOe2uJhXaumoeqtZrKzMhXo3lqk3h/v3+NiYT4sl1MKRlpxZqAzZv2vaKRlnjIe2TQuqg8dmV70Js9sZeLRTbmnIF1WERpxpug25fil3ovqpVDaF1rxZqs/6zLik9sxpuXclm6o3rXlFHR3uAHPjYvq5Yvq5ZTMR5V/6p/f39kqXaGpXmxhlzZwps/v38Af388HA4vq5dbRDBVqlVpx5iGPC+e2pic4dGqqqrMaGPqmU7oq2H///8A/wBPlF5ztH1oxJl//3+e3Ze9sxDPAAAAyHRSTlMW4Bb/HJRW/////1ah////Af8KXf////+U1P9LA9UD/wX//v7//v7//wD//v/////+//7//////////v/+//7///////7/uv///v///7r//////7n////////////////////+/////v///v/////+////tf//////A/////////////7//////////wT///9Pu////////bv////Stf9P/5AD/2v//////5TT/wMC/////wQC/23/Aw3/Tf8D////AQH//zICa4h+X3gAACpPSURBVHhezZ2Jf9vWle+Vpfs2W2d76zVBEbwGL3ANECIIgQREMTCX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">`;
+const tx=document.createElement('div');tx.append(...q('.ttl').childNodes);q('.ttl').innerHTML=mas;q('.ttl').append(tx);
+const star='<path fill="#fff" d="M12 2l2.6 6.5 7 .5-5.4 4.5 1.7 6.8L12 16.6l-5.9 3.7 1.7-6.8L2.4 9l7-.5z"/>',balloon='<path fill="#ffd0cb" d="M12 2c5 0 7 4 7 7 0 4-4 8-7 8s-7-4-7-8c0-3 2-7 7-7z"/><path d="M12 17q-3 3 0 6" fill="none" stroke="#fff"/>';
+let ecg='M0 18';for(let x=0;x<900;x+=150)ecg+=`H${x+60}l8-6 8 6h8l6-15 9 24 7-9h12q8-9 16 0H${x+150}`;
+const d=document.createElement('div');d.id='deco';
+d.innerHTML=[[34,8,14,0,star],[55,42,10,2,star],[64,10,26,1,balloon],[80,44,12,3,star],[92,48,22,4,balloon]].map(a=>svg(a[4],`class="flt" style="left:${a[0]}%;top:${a[1]}px;width:${a[2]}px;height:${a[2]}px;animation-delay:-${a[3]}s"`)).join('')+`<svg class="ecg" viewBox="0 0 900 30" preserveAspectRatio="none"><path d="${ecg}"/></svg>`;
+q('header').prepend(d);
+/* ikon judul */
+const icons=['<path fill="#35a7df" d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/>','<path fill="#35c3a3" d="M9 2h6v3l-1 1v2l3 3v10a2 2 0 01-2 2H9a2 2 0 01-2-2V11l3-3V6L9 5z"/>','<path fill="none" stroke="#ef7f72" stroke-width="2.5" stroke-linecap="round" d="M2 12h5l2-7 5 14 2-7h6"/>'];
+const h2=['#o1','#o2','#o3'].map(i=>q(i).closest('section').querySelector('h2'));h2.push(q('#pasien h2'));
+[...icons,'<circle cx="12" cy="7" r="5" fill="#8b8ff0"/><path fill="#8b8ff0" d="M3 22a9 9 0 0118 0z"/>'].forEach((p,i)=>{const h=h2[i],t=h.firstChild,l=document.createElement('span');l.className='lb';l.textContent=t.textContent.trim();t.replaceWith(l);h.insertAdjacentHTML('afterbegin',svg(p,'class="ic"'))});
+/* ikon kartu */
+const m=p=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${p}</svg>`)}")`;
+const drop='<path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/>';
+const km=[drop,'<path d="M4 4h16v4h-2v11a3 3 0 01-3 3H9a3 3 0 01-3-3V8H4z"/>','<path d="M9 2h6v3l-1 1v2l3 3v10a2 2 0 01-2 2H9a2 2 0 01-2-2V11l3-3V6L9 5z"/>',drop,'<path d="M8 2h8v2h-1v5l6 10a2 2 0 01-2 3H5a2 2 0 01-2-3L9 9V4H8z"/>','<path d="M12 21L4 13C0 8 7 1 12 7c5-6 12 1 8 6z"/>'];
+const st=document.createElement('style');st.textContent=km.map((p,i)=>`#kpi div:nth-child(${i+1}){--i:${m(p)}}`).join('');document.head.append(st);
+document.querySelectorAll('td.sec').forEach((c,i)=>c.classList.add('s'+(i+1)));
+/* angka berubah */
+const last=[];function pulse(){document.querySelectorAll('#kpi>div').forEach((c,i)=>{const v=c.querySelector('b')?.textContent;if(last[i]!==undefined&&last[i]!==v){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}last[i]=v})}
+pulse();new MutationObserver(pulse).observe(q('#kpi'),{childList:true,subtree:true,characterData:true});
+['#kpi','#copas','#pasien','#wrap'].forEach((s,i)=>{const e=q(s);e.style.animationDelay=i*90+'ms';e.classList.add('rise');e.addEventListener('animationend',ev=>{if(ev.target===e)e.classList.remove('rise')})});
+/* hati kecil saat menyalin */
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-c],#pback');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect();
+for(let i=0;i<9;i++){const a=i/9*6.28,h=document.createElement('div');h.className='spark';h.style.cssText=`left:${r.left+r.width/2-7}px;top:${r.top+r.height/2-7}px;--x:${Math.cos(a)*46}px;--y:${Math.sin(a)*38}px`;h.innerHTML=svg(`<path fill="${['#ff8f80','#ffc24d','#4bb3ea'][i%3]}" d="M12 21L4 13C0 8 7 1 12 7c5-6 12 1 8 6z"/>`);document.body.append(h);setTimeout(()=>h.remove(),850)}});
+})();
+</script>
+<script>
+(()=>{const $=i=>document.getElementById(i);
+const n=x=>typeof x==='number'?(isFinite(x)?String(+x.toFixed(2)).replace('.',','):'#DIV/0!'):x;
+const fm=(rumus,angka)=>`<div class="fm"><small>${rumus}</small>${angka}</div>`;
+const fa=()=>+val.fa||.7, fs=()=>+val.fs||.8;
+/* [id, judul, kotak, isi(g)] */
+const S=[
+['intake','Total intake enteral',['B4','B12','B13','B14','B17'],g=>`<p>Semua yang masuk lewat saluran cerna dalam 24 jam.</p>${fm('ASI + ASB',`${n(g('B2'))} + ${n(g('B3'))} = <b>${n(g('B4'))} ml/24 jam</b>`)}${fm('Per kg = total ÷ BB sekarang',`${n(g('B12'))} ÷ ${n(g('B10'))} = <b>${n(g('B13'))} ml/kg/24 jam</b>`)}${fm('Per 3 jam = total ÷ 8',`${n(g('B12'))} ÷ 8 = <b>${n(g('B14'))} ml</b>`)}`],
+['keb','Kebutuhan cairan dan kalori',['C8','C9','B16'],g=>`<p>Cairan memakai <b>BB sekarang</b>, kalori memakai <b>BB tertinggi</b>.</p>${fm('Cairan = ml/kg/hari × BB sekarang',`${n(g('B8'))} × ${n(g('B10'))} = <b>${n(g('C8'))} ml/hari</b>`)}${fm('Kalori = kkal/kg/hari × BB tertinggi',`${n(g('B9'))} × ${n(g('B11'))} = <b>${n(g('C9'))} kkal/hari</b>`)}`],
+['bc','Persentase BC dan koreksi ½ BC',['C6','B20','E20'],g=>`<p>Koreksi hanya dipakai bila balance ±20% atau lebih. Balance positif mengurangi cairan, balance negatif menambah.</p>${fm('% BC = BC 24 jam ÷ kebutuhan cairan × 100',`${n(g('B6'))} ÷ ${n(g('C8'))} × 100 = <b>${n(g('C6'))}%</b>`)}${fm('Koreksi = ½ × BC',`<b>${n(g('B20'))} ml</b>${Math.abs(g('C6'))<20?' (di bawah 20%, tidak dikoreksi)':''}`)}<p>Catatan: rumus asli Excel pada balance tepat +20% justru menambah. Cek manual.</p>`],
+['par','Kebutuhan parenteral',['B21','B22'],g=>`<p>Sisa cairan yang harus diberikan lewat infus.</p>${fm('Cairan − enteral − obat − transfusi + koreksi ½ BC',`${n(g('B16'))} − ${n(g('B17'))} − ${n(g('B18'))} − ${n(g('B19'))} + (${n(g('B20'))}) = <b>${n(g('B21'))} ml/hari</b>`)}${fm('Per jam = ÷ 24',`${n(g('B21'))} ÷ 24 = <b>${n(g('B22'))} ml/jam</b>`)}`],
+['range','Rentang enteral dan parenteral',['C26','C27','E26','E27','F26','F27'],g=>`${fm('Enteral per kg = volume ÷ BB',`${n(g('C26'))} s.d. ${n(g('C27'))} ml/kg/24 jam`)}${fm('Enteral per 3 jam = volume ÷ 8',`${n(g('E26'))} s.d. ${n(g('E27'))} ml`)}${fm('Parenteral = cairan − enteral − obat − transfusi + ½ BC',`${n(g('F26'))} s.d. ${n(g('F27'))} ml/hari`)}`],
+['amino','Aminosteril 10% (protein)',['K12','M12'],g=>`<p>Aminosteril 10% berisi 1 g protein tiap 10 ml.</p>${fm('Volume = dosis (g/kg) × BB × 10',`${n(g('K13'))} × ${n(g('B10'))} × 10 = <b>${n(g('K12'))} ml/hari</b>`)}${fm('Kecepatan = ÷ 24',`${n(g('K12'))} ÷ 24 = <b>${n(g('M12'))} ml/jam</b>`)}`],
+['lipid','Smoflipid 20% dan vitamin',['K15','K19','K20'],g=>`<p>Smoflipid 20% berisi 1 g lemak tiap 5 ml.</p>${fm('Smoflipid = dosis (g/kg) × BB × 5',`${n(g('K16'))} × ${n(g('B10'))} × 5 = <b>${n(g('K15'))} ml</b>`)}${fm('Total jalur lipid = Smoflipid + Vitalipid + Soluvit',`${n(g('K15'))} + ${n(g('K17'))} + ${n(g('K18'))} = <b>${n(g('K19'))} ml/hari</b>`)}${fm('Kecepatan = ÷ 24',`${n(g('K19'))} ÷ 24 = <b>${n(g('K20'))} ml/jam</b>`)}`],
+['vol','Volume campuran dekstrosa dan kecepatan',['K9','K10'],g=>`<p>Dari cairan TPN hari ini, aminosteril dan jalur lipid dikeluarkan dulu.</p>${fm('Cairan TPN − Aminosteril − total lipid',`${n(g('B23'))} − ${n(g('K12'))} − ${n(g('K19'))} = <b>${n(g('K9'))} ml/hari</b>`)}${fm('Kecepatan = ÷ 24',`${n(g('K9'))} ÷ 24 = <b>${n(g('K10'))} ml/jam</b>`)}`],
+['gir','Konsentrasi dekstrosa (Inf D) dari GIR',['K2'],g=>`<p>Mencari persen dekstrosa yang menghasilkan GIR yang diminta.</p>${fm('D% = GIR × BB × 6 ÷ kecepatan (ml/jam)',`${n(g('K3'))} × ${n(g('B10'))} × 6 ÷ ${n(g('K10'))} = <b>${n(g('K2'))}%</b>`)}`],
+['mix','Pembagian D40% dan D5 ½ NS',['K4','K5','N4'],g=>`<p>Dua cairan dicampur agar konsentrasinya mendekati Inf D. Selisih D40% dan D5% adalah 35. Rumus Excel memotong volume elektrolit dari D5 saja, jadi konsentrasi akhirnya sedikit di bawah Inf D.</p>${fm('D40% = (Inf D − 5) ÷ 35 × volume campuran',`(${n(g('K2'))} − 5) ÷ 35 × ${n(g('K9'))} = <b>${n(g('K5'))} ml</b>`)}${fm('D5 ½ NS = volume − Glikofosfat − Ca glukonas − KCl − D40%',`${n(g('K9'))} − ${n(g('K8'))} − ${n(g('K7'))} − ${n(g('K6'))} − ${n(g('K5'))} = <b>${n(g('K4'))} ml</b>`)}${fm('Cek balance = jumlah semua komponen',`<b>${n(g('N4'))} ml</b> (harus sama dengan ${n(g('K9'))})`)}`],
+['kkal','Kalori dari enteral dan parenteral',['G2','G3','G4','G5','G6'],g=>`${fm('ASI = volume × '+n(fa())+' kkal/ml',`${n(g('B2'))} × ${n(fa())} = <b>${n(g('G2'))} kkal</b>`)}${fm('Susu/ASB = volume × '+n(fs())+' kkal/ml',`${n(g('B3'))} × ${n(fs())} = <b>${n(g('G3'))} kkal</b>`)}${fm('Dekstrosa (rumus Excel) = (D5 + D40) × 4 × Inf D ÷ 100',`(${n(g('K4'))} + ${n(g('K5'))}) × 4 × ${n(g('K2'))} ÷ 100 = <b>${n(g('G4'))} kkal</b>`)}${fm('Protein = ml Aminosteril × 0,4',`${n(g('K12'))} × 0,4 = <b>${n(g('G5'))} kkal</b>`)}${fm('Lipid = ml Smoflipid × 1,8',`${n(g('K15'))} × 1,8 = <b>${n(g('G6'))} kkal</b>`)}`],
+['npc','NPC (rasio kalori non-protein : nitrogen)',['G8'],g=>`<p>Kalori non-protein untuk tiap 1 g nitrogen. 6,25 g protein = 1 g nitrogen.</p>${fm('(Dekstrosa + lipid) × 6,25 ÷ gram protein',`(${n(g('G4'))} + ${n(g('G6'))}) × 6,25 ÷ ${n(g('K12')/10)} = <b>${n(g('G8'))}</b>`)}`],
+['cak','Cakupan kalori',['G10','G11','G12'],g=>`<p>Dibandingkan dengan kebutuhan kalori (BB tertinggi).</p>${fm('Oral = (ASI + susu) ÷ kebutuhan × 100',`(${n(g('G2'))} + ${n(g('G3'))}) ÷ ${n(g('C9'))} × 100 = <b>${n(g('G10'))}%</b>`)}${fm('Parenteral = (dekstrosa + protein + lipid) ÷ kebutuhan × 100',`(${n(g('G4'))} + ${n(g('G5'))} + ${n(g('G6'))}) ÷ ${n(g('C9'))} × 100 = <b>${n(g('G11'))}%</b>`)}${fm('Total = oral + parenteral',`<b>${n(g('G12'))}%</b>`)}`],
+['bc3','Balance cairan 06.00, 14.00, 21.00, 24 jam',[],()=>{const v=i=>$(i).value||'–';return `${fm('% tiap jam = BC ÷ kebutuhan cairan × 100',`Pembagi: ${v('bckeb')} ml`)}${fm('BC 24 jam = BC 06 + BC 14 + BC 21',`(${v('b06')}) + (${v('b14')}) + (${v('b21')}) = <b>${v('b24')}</b>`)}${fm('Diuresis 24 jam = rata-rata 3 diuresis',`(${v('d06')} + ${v('d14')} + ${v('d21')}) ÷ 3 = <b>${v('d24')}</b>`)}`}]];
+const box=document.createElement('details');box.id='jelas';
+box.innerHTML='<summary>Penjelasan perhitungan (langkah demi langkah)</summary><p class="jhint">Ketuk sebuah langkah untuk membuka. Atau ketuk angka hasil di kartu atau tabel untuk melihat penjelasannya saja.</p><div class="acts"><button id="jall">Buka semua</button><button id="jnone">Tutup semua</button></div>'+S.map((x,i)=>`<details class="st"><summary>${i+1}. ${x[1]}</summary><div class="sb"></div></details>`).join('');
+const sheet=document.createElement('div');sheet.id='sheet';sheet.hidden=true;sheet.setAttribute('role','dialog');
+sheet.innerHTML='<div id="jhead"><span id="jt"></span><button id="jclose">Tutup</button></div><div id="jb"></div>';
+document.body.append(sheet);
+let open=null;
+function render(){const g=calc();box.querySelectorAll('.sb').forEach((e,i)=>e.innerHTML=S[i][3](g));
+ if(open!==null){$('jt').textContent=S[open][1];$('jb').innerHTML=S[open][3](g)}}
+function show(i){open=i;sheet.hidden=false;render();sheet.scrollTop=0}
+const hide=()=>{open=null;sheet.hidden=true};
+const by=k=>S.findIndex(x=>x[2].includes(k));
+for(const x of S)for(const k of x[2])if(td[k]&&!td[k].querySelector('input'))td[k].dataset.j=k;
+const KK=['K4','K5','K12','K15','K9','K10'];
+document.addEventListener('click',e=>{const c=e.target.closest('#t td[data-j]'),k=e.target.closest('#kpi>div');
+ if(c)show(by(c.dataset.j));else if(k)show(by(KK[[...k.parentNode.children].indexOf(k)]));
+ else if(e.target.id==='b24'||e.target.id==='d24')show(S.length-1)});
+$('jclose').onclick=hide;addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+document.addEventListener('focusin',e=>{if(e.target.matches('input:not([readonly]),textarea'))hide()});
+const place=()=>$('wrap').after(box);place();matchMedia('(min-width:1150px)').addEventListener('change',place);
+box.querySelector('#jall').onclick=()=>box.querySelectorAll('.st').forEach(d=>d.open=true);
+box.querySelector('#jnone').onclick=()=>box.querySelectorAll('.st').forEach(d=>d.open=false);
+const mo=new MutationObserver(render);mo.observe($('kpi'),{childList:true});mo.observe($('o3'),{childList:true,characterData:true,subtree:true});
+render();
+})();
+</script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
+</body></html>

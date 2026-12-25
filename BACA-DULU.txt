@@ -1,0 +1,23 @@
+KALKULATOR TPN HCU NEO - CARA UNGGAH
+
+Unggah SEMUA isi folder ini, susunannya jangan diubah:
+  index.html              aplikasi
+  manifest.webmanifest    nama dan ikon aplikasi
+  sw.js                   agar bisa dipakai offline
+  icons/                  5 ikon
+(BACA-DULU.txt tidak perlu diunggah.)
+
+1. Pilih hosting dengan HTTPS: Netlify, Vercel, atau GitHub Pages.
+   index.html harus berada di folder paling atas.
+2. Buka alamatnya sekali saat online.
+3. Pasang di HP:
+   Android (Chrome): menu titik tiga > Instal aplikasi / Tambahkan ke layar utama.
+   iPhone (Safari) : tombol Bagikan > Tambah ke Layar Utama.
+
+PINDAH DATA PASIEN
+Data tersimpan per alamat web, jadi data dari halaman lama tidak ikut.
+Di halaman lama: Cadangan data > Salin cadangan.
+Di aplikasi baru: tempel di kotak > Pulihkan dari kotak.
+
+Alamat web bisa dibuka siapa saja yang tahu. Data pasien tidak ikut diunggah
+(tersimpan di HP masing-masing), tetapi rumus dari sheet ikut terlihat.
